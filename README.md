@@ -25,7 +25,10 @@ Bundled recordings and room echoes are listed as CC0 by their sources; see the `
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE). You may use, change and share this for free for noncommercial purposes. You may not sell it or use it commercially.
+[PolyForm Noncommercial 1.0.0](LICENSE) with an [additional permission](ADDITIONAL-PERMISSION.md):
+
+- **Allowed:** using the effects in your games and videos, including ones that earn money.
+- **Not allowed:** selling the tool or the effects themselves, for example in an asset pack.
 
 The exception is the audio in `sound-forge/assets/`. It was made by other people, who are named in the
 `SOURCES.csv` files, and it keeps its own licence (CC0).
