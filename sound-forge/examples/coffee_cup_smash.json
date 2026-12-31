@@ -1,0 +1,286 @@
+{
+ "name": "coffee_cup_smash",
+ "duration": 2.2,
+ "seed": 21,
+ "beats": {
+  "hit": 0.05
+ },
+ "variations": 3,
+ "master": {
+  "target_lufs": -18,
+  "measure": "momentary",
+  "ceiling_db": -1
+ },
+ "layers": [
+  {
+   "name": "cup_hit",
+   "role": "ceramic strikes floor",
+   "at": "hit",
+   "align": "onset",
+   "gain_db": 0,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -1,
+    "path": "bundled:ceramic_bowl_2.ogg",
+    "dur": 0.22
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 90
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ]
+  },
+  {
+   "name": "break",
+   "role": "cup breaks",
+   "at": "hit",
+   "align": "onset",
+   "gain_db": -2,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -5,
+    "paths": [
+     "bundled:glass_breaking_01.ogg",
+     "bundled:glass_breaking_04.ogg",
+     "bundled:glass_breaking_03.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "lowpass",
+     "freq": 11000
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ]
+  },
+  {
+   "name": "crockery",
+   "role": "body of the break",
+   "at": "hit",
+   "align": "onset",
+   "gain_db": -4,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -2,
+    "paths": [
+     "bundled:dishes_04.ogg",
+     "bundled:dishes_02.ogg",
+     "bundled:dishes_03.ogg",
+     "bundled:dishes_01.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ]
+  },
+  {
+   "name": "weight",
+   "role": "floor thud",
+   "at": "hit",
+   "align": "onset",
+   "gain_db": -9,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 0,
+    "paths": [
+     "bundled:foley_thump-02.ogg",
+     "bundled:foley_thump-01.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "lowpass",
+     "freq": 500
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    }
+   ]
+  },
+  {
+   "name": "shards",
+   "role": "pieces skid",
+   "at": "hit+0.1",
+   "align": "start",
+   "gain_db": -11,
+   "pan": 0.2,
+   "source": {
+    "gen": "sample",
+    "start": 0.15,
+    "pitch_st": -1,
+    "paths": [
+     "bundled:motion_plate_sweep-01.ogg",
+     "bundled:motion_plate_sweep-02.ogg"
+    ],
+    "dur": 0.7
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 300
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "env",
+     "points": [
+      [
+       0,
+       0.6
+      ],
+      [
+       0.12,
+       1
+      ],
+      [
+       0.7,
+       0
+      ]
+     ]
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ],
+   "jitter": 0.05
+  },
+  {
+   "name": "pieces",
+   "role": "late pieces settle",
+   "at": "hit+0.24",
+   "align": "onset",
+   "gain_db": -13,
+   "pan": -0.3,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 2,
+    "paths": [
+     "bundled:dishes_03.ogg",
+     "bundled:dishes_01.ogg",
+     "bundled:dishes_04.ogg",
+     "bundled:dishes_02.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 250
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ],
+   "jitter": 0.08
+  },
+  {
+   "name": "tinkle",
+   "role": "last bit",
+   "at": "hit+0.55",
+   "align": "onset",
+   "gain_db": -17,
+   "pan": 0.35,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -2,
+    "paths": [
+     "bundled:foley_chip-01.ogg",
+     "bundled:foley_chip-02.ogg",
+     "bundled:foley_chip-03.ogg",
+     "bundled:foley_chip-04.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 400
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ],
+   "jitter": 0.12
+  },
+  {
+   "name": "coffee",
+   "role": "liquid",
+   "at": "hit+0.03",
+   "align": "onset",
+   "gain_db": -9,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -2,
+    "paths": [
+     "bundled:splash_02.ogg",
+     "bundled:splash_05.ogg",
+     "bundled:splash_08.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ]
+  }
+ ]
+}

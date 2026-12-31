@@ -1,0 +1,72 @@
+{
+ "name": "footstep_concrete",
+ "duration": 0.4,
+ "seed": 21,
+ "beats": {
+  "step": 0.03
+ },
+ "variations": 4,
+ "master": {
+  "target_lufs": -26,
+  "measure": "momentary",
+  "ceiling_db": -1
+ },
+ "layers": [
+  {
+   "name": "step",
+   "role": "shoe on concrete",
+   "at": "step",
+   "align": "onset",
+   "gain_db": 0,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 0,
+    "paths": [
+     "bundled:footstep_concrete_000.ogg",
+     "bundled:footstep_concrete_001.ogg",
+     "bundled:footstep_concrete_002.ogg",
+     "bundled:footstep_concrete_003.ogg",
+     "bundled:footstep_concrete_004.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    }
+   ]
+  },
+  {
+   "name": "grit",
+   "role": "sole texture",
+   "at": "step",
+   "align": "onset",
+   "gain_db": -15,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -4,
+    "paths": [
+     "bundled:foley_chip-02.ogg",
+     "bundled:foley_chip-03.ogg",
+     "bundled:foley_chip-04.ogg",
+     "bundled:foley_chip-01.ogg"
+    ],
+    "dur": 0.08
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 1500
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    }
+   ]
+  }
+ ]
+}

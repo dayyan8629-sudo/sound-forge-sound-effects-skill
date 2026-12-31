@@ -1,0 +1,40 @@
+{
+ "name": "coin_pickup",
+ "duration": 0.8,
+ "seed": 21,
+ "beats": {
+  "grab": 0.03
+ },
+ "variations": 2,
+ "master": {
+  "target_lufs": -20,
+  "measure": "momentary",
+  "ceiling_db": -1
+ },
+ "layers": [
+  {
+   "name": "coins",
+   "role": "coins",
+   "at": "grab",
+   "align": "onset",
+   "gain_db": 0,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 1,
+    "paths": [
+     "bundled:item_coins_02.ogg",
+     "bundled:item_coins_01.ogg",
+     "bundled:item_coins_03.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    }
+   ]
+  }
+ ]
+}

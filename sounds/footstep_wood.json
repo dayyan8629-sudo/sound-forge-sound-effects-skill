@@ -1,0 +1,46 @@
+{
+ "name": "footstep_wood",
+ "duration": 0.5,
+ "seed": 21,
+ "beats": {
+  "step": 0.03
+ },
+ "variations": 3,
+ "master": {
+  "target_lufs": -26,
+  "measure": "momentary",
+  "ceiling_db": -1
+ },
+ "layers": [
+  {
+   "name": "step",
+   "role": "shoe on boards",
+   "at": "step",
+   "align": "onset",
+   "gain_db": 0,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 0,
+    "paths": [
+     "bundled:footstep_wood_03.ogg",
+     "bundled:footstep_wood_01.ogg",
+     "bundled:footstep_wood_02.ogg",
+     "bundled:footstep_wood_04.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.08
+    }
+   ]
+  }
+ ]
+}

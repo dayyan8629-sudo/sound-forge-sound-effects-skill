@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 48000
+ASSETS = Path(__file__).resolve().parent.parent / "assets" / "recordings"
 db = lambda x: 20 * np.log10(np.maximum(x, 1e-9))
 amp = lambda d: 10 ** (d / 20)
 
@@ -88,6 +89,19 @@ def convolve(x, ir):
     return np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(ir, size), size)[:, :n]
 
 
+def onset_at(x):
+    """First sample where a recording clearly starts."""
+    e = smooth(x, .002); hot = np.flatnonzero(e > e.max() * .1)
+    return max(int(hot[0]) - int(.002 * SR), 0) if len(hot) else 0
+
+
+def peaking(x, f0, gain, q):
+    n = x.shape[1]; size = 1 << int(np.ceil(np.log2(n + SR // 2))); z = np.exp(-2j * np.pi * np.fft.rfftfreq(size))
+    A, w0 = 10 ** (gain / 40), 2 * np.pi * f0 / SR; al = np.sin(w0) / 2 / q; c = -2 * np.cos(w0)
+    h = (1 + al * A + c * z + (1 - al * A) * z**2) / (1 + al / A + c * z + (1 - al / A) * z**2)
+    return np.fft.irfft(np.fft.rfft(x, size) * h, size)[:, :n]
+
+
 # ---------- sources ----------
 MODES = {"metal": ([1, 1.51, 2.08, 2.76, 3.6, 5.4, 6.9, 8.93], .25), "glass": ([1, 2.32, 4.25, 6.63, 9.38], .5),
          "wood": ([1, 2.57, 4.1, 5.9], 1.4), "stone": ([1, 1.34, 1.9, 2.4, 3.3, 4.7], 1.0)}
@@ -99,10 +113,13 @@ def noise(rng, n, color="white", ch=2):
     return norm(np.fft.irfft(s, n))
 
 
-def source(s, rng, base):
+def source(s, rng, base, var=0):
     g = s["gen"]
     if g == "sample":
-        x = load((base / s["path"]).resolve(), s.get("start", 0), s.get("dur"))
+        # "paths" holds alternate takes: every variation plays a different one
+        f = s["paths"][var % len(s["paths"])] if "paths" in s else s["path"]
+        x = load(ASSETS / f[8:] if f.startswith("bundled:") else (base / f).resolve(), s.get("start", 0), s.get("dur"))
+        if not x.shape[1]: sys.exit(f"{f}: nothing there at start={s.get('start', 0)}")
         return resample(x, s.get("pitch_st", 0))
     dur = s.get("dur", s.get("decay", 1) * 1.2); n = max(int(dur * SR), 64); t = np.arange(n) / SR
     if g == "noise":
@@ -175,6 +192,20 @@ def apply(x, o, rng):
         if i: e *= np.minimum(t / i, 1)
         if u: e *= np.clip((n / SR - t) / u, 0, 1)
         return x * e
+    if k == "trim":
+        e = np.flatnonzero(smooth(x, .005) > np.abs(x).max() * amp(o.get("db", -45)))
+        return x[:, max(onset_at(x) - 48, 0):e[-1] + 1] if len(e) else x
+    if k == "eq": return peaking(x, o["freq"], o["gain_db"], o.get("q", 1))
+    if k == "punch":  # boost attacks, or soften them with a negative amount
+        fast, slow = smooth(x, .003), smooth(x, .04); r = np.clip(db(fast + 1e-6) - db(slow + 1e-6), 0, 12) / 12
+        return x * amp(o.get("db", 6) * r)
+    if k == "compress":
+        over = np.maximum(db(smooth(norm(x), .01)) - o.get("threshold_db", -20), 0)
+        return norm(x) * amp(-over * (1 - 1 / o.get("ratio", 3)))
+    if k == "room":  # echo of a real place
+        ir = load(ASSETS.parent / "rooms" / (o.get("name", "bedroom") + ".ogg")); wet = convolve(x, ir); mix = o.get("mix", .15)
+        wet *= np.sqrt((x ** 2).sum() / max((wet ** 2).sum(), 1e-12))
+        return np.pad(x, ((0, 0), (0, wet.shape[1] - n))) + wet * mix
     if k == "delay":
         d = int(o["time"] * SR); fb = min(o.get("feedback", .4), .95); r = int(np.ceil(np.log(.001) / np.log(max(fb, .01))))
         out = np.pad(x, ((0, 0), (0, d * r)))
@@ -252,7 +283,7 @@ def build(R, base, var):
     for i, L in enumerate(R["layers"]):
         if L["name"] in stems: sys.exit(f"two layers are named {L['name']!r}")
         rng = np.random.default_rng([R.get("seed", 1), i, var])
-        x = source(L["source"], rng, base)
+        x = source(L["source"], rng, base, var)
         if var: x = resample(x, rng.uniform(-.7, .7))
         for o in L.get("chain", []): x = apply(x, o, rng)
         x = norm(x); m = x.shape[1]; e = min(96, m)
@@ -260,8 +291,10 @@ def build(R, base, var):
         pan = np.clip(curve(L.get("pan", 0), m), -1, 1)
         x = x * np.stack([np.minimum(1, 1 - pan), np.minimum(1, 1 + pan)]) * amp(L.get("gain_db", 0) + (rng.uniform(-1, 1) if var else 0))
         al = L.get("align", "start"); off = {"start": 0, "end": m}.get(al)
+        if al == "onset": off = onset_at(x)
         if off is None: off = max(int(smooth(x, .005).argmax()) - int(.0025 * SR), 0)
-        s = int(when(L.get("at", 0), beats) * SR) - off; out = np.zeros((2, n)); a, b = max(s, 0), min(s + m, n)
+        late = rng.uniform(0, L["jitter"]) if var and "jitter" in L else 0
+        s = int((when(L.get("at", 0), beats) + late) * SR) - off; out = np.zeros((2, n)); a, b = max(s, 0), min(s + m, n)
         if b > a: out[:, a:b] = x[:, a - s:b - s]
         if "duck" in L:
             d = L["duck"]; t = np.arange(n) / SR - when(d["at"], beats); r = d.get("release", .3)
@@ -358,41 +391,178 @@ def library(a):
                           "momentary_lufs": round(loudness(x)[1], 1), "energy_percent": bands(x)}))
 
 
-# Real CC0 recordings, pinned to one commit so results never change underneath a recipe.
-PACK = "https://raw.githubusercontent.com/zhuxu317/game-sfx-skill/7da7706b1afaed7a0620878203c302c022c3be18/"
+# Real CC0 recordings, pinned to one commit each so results never change underneath a recipe.
+RAW = "https://raw.githubusercontent.com/"
+GAME = RAW + "zhuxu317/game-sfx-skill/7da7706b1afaed7a0620878203c302c022c3be18/"
+FREE = RAW + "Robj1925/free-sfx-library/813cc8a0956de622a273504a2d173e1462894e3b/"
+# parts of the second library that are synthetic, musical or speech rather than real-world recordings
+SKIP = re.compile(r"MMRetro|2HTC|digital|interface|uiaudio|music|voice|jingle|synth|sci-fi|warfork|retro|scifi", re.I)
 
 
-def fetch(path):
+def fetch(url, cache=False):
+    c = Path.home() / ".cache" / "sound-forge" / hashlib.sha256(url.encode()).hexdigest()[:20]
+    if cache and c.exists(): return c.read_bytes()
+    with urllib.request.urlopen(url, timeout=30) as r: data = r.read()
+    if cache:
+        try: c.parent.mkdir(parents=True, exist_ok=True); c.write_bytes(data)
+        except OSError: pass
+    return data
+
+
+def maker(pack):
+    if re.match(r"(bb[ _]|Micro Pack)", pack, re.I): return "Ben Burnes"
+    if pack.startswith("kenney"): return "Kenney"
+    return "rubberduck" if re.match(r"\d+-cc0", pack, re.I) else pack
+
+
+def catalogue():
+    """Every known recording as {file, text, dur, author, source, url, sha}."""
+    out = []; rows = lambda b: csv.DictReader(io.StringIO(b.decode("utf-8-sig")))
+    if (ASSETS / "SOURCES.csv").exists():
+        for r in rows((ASSETS / "SOURCES.csv").read_bytes()):
+            out.append(dict(file="bundled:" + r["file"], text=r["file"] + " " + r["words"], dur=float(r["dur"]), author=r["author"], source=r["source"], url=None, sha=None))
     try:
-        with urllib.request.urlopen(PACK + urllib.parse.quote(path), timeout=30) as r: return r.read()
+        for r in rows(fetch(GAME + "catalog.csv", True)):
+            if r["license"] == "CC0-1.0":
+                out.append(dict(file=Path(r["path"]).name, text=" ".join([r["event_id"], r["tags"], r["original"]]), dur=float(r["duration_s"]),
+                                author=r["authors"], source=r["source_pages"], url=GAME + urllib.parse.quote(r["path"]), sha=r["sha256"]))
+        for r in rows(fetch(FREE + "CATALOG.csv", True)):
+            if r["source"] in ("lavender-cc0-sounds", "stargate-sample-pack", "redeclipse-ambience") and not SKIP.search(r["path"]):
+                pack = r["path"].split("/")[2]; name = re.sub(r"[^\w.-]+", "_", "_".join(r["path"].split("/")[2:]))
+                out.append(dict(file=name, text=" ".join(r["path"].split("/")[2:]), dur=float(r["duration_s"] or 0), author=maker(pack),
+                                source="https://github.com/Robj1925/free-sfx-library (" + r["source"] + ")", url=FREE + urllib.parse.quote(r["path"]), sha=r["sha256"]))
     except OSError as e:
-        sys.exit(f"could not download recordings ({e}). Without network access, ask the user for recordings instead.")
+        print(f"online libraries unreachable ({e}); showing bundled recordings only", file=sys.stderr)
+    return out
 
 
 def find(a):
-    rows = [r for r in csv.DictReader(io.StringIO(fetch("catalog.csv").decode("utf-8-sig"))) if r["license"] == "CC0-1.0"]
-    hits = []
-    for r in rows:
-        name, text = r["event_id"].lower(), " ".join([r["event_id"], r["tags"], r["original"]]).lower()
-        score = sum(2 * (w in name) + (w in text) for w in map(str.lower, a.words))
-        if score: hits.append((score, r))
-    hits = [r for _, r in sorted(hits, key=lambda h: (-h[0], h[1]["path"]))][:a.max]
-    if not hits: print("nothing found; try simpler or related words (cup -> plate, glass, dish)")
-    for r in hits: print(f"{Path(r['path']).name}  {float(r['duration_s']):.2f}s  by {r['authors']}  ({r['original'][:60]})")
-    if not a.get or not hits: return
-    out = Path(a.get); out.mkdir(parents=True, exist_ok=True); log = out / "SOURCES.csv"
-    known = {r["file"] for r in csv.DictReader(log.open(encoding="utf-8"))} if log.exists() else set()
+    words = [w.lower() for w in a.words]; hits = []
+    for r in catalogue():
+        t = " ".join(re.findall(r"[a-z]+", re.sub(r"([a-z])([A-Z])", r"\1 \2", r["text"]).lower())); toks = set(t.split())
+        score = sum(3 * (w in toks) + (w in t) for w in words)
+        if score and (not a.max_dur or r["dur"] <= a.max_dur): hits.append((score, r))
+    hits = [r for _, r in sorted(hits, key=lambda h: (-h[0], h[1]["url"] is not None, h[1]["file"]))][:a.max]
+    if not hits: print("nothing found; try the material or action (cup -> plate, ceramic, glass, dish)")
+    for r in hits: print(f"{r['file']}  {r['dur']:.2f}s  by {r['author']}")
+    if not a.get: return
+    out = Path(a.get); out.mkdir(parents=True, exist_ok=True); log = out / "SOURCES.csv"; new = not log.exists()
+    known = set() if new else {r["file"] for r in csv.DictReader(log.open(encoding="utf-8"))}
     with log.open("a", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        if not known and not log.stat().st_size: w.writerow(["file", "author", "licence", "source"])
+        if new: w.writerow(["file", "author", "licence", "source"])
         for r in hits:
-            n = Path(r["path"]).name
-            if n in known and (out / n).exists(): continue
-            data = fetch(r["path"])
-            if hashlib.sha256(data).hexdigest() != r["sha256"]: sys.exit(f"{n} does not match the catalogue; not saved")
-            (out / n).write_bytes(data)
-            if n not in known: w.writerow([n, r["authors"], r["license"], r["source_pages"]])
-    print(f"saved to {out}, sources in {log}")
+            if not r["url"] or (r["file"] in known and (out / r["file"]).exists()): continue
+            try: data = fetch(r["url"])
+            except OSError as e: sys.exit(f"download failed: {e}")
+            if hashlib.sha256(data).hexdigest() != r["sha"]: sys.exit(f"{r['file']} does not match the catalogue; not saved")
+            (out / r["file"]).write_bytes(data)
+            if r["file"] not in known: w.writerow([r["file"], r["author"], "CC0-1.0", r["source"]])
+    print(f"saved to {out}; sources in {log}. Bundled files need no saving: use them as \"bundled:name\"")
+
+
+# ---------- compare with a reference ----------
+def shape(x):
+    x = x[:, onset_at(x):]; e = smooth(x, .01); p = int(e.argmax()); fall = lambda d: next((round(i / SR, 3) for i in range(p, len(e), 240) if e[i:].max() < e[p] * amp(d)), None)
+    f = np.fft.rfftfreq(x.shape[1], 1 / SR); s = (np.abs(np.fft.rfft(x)) ** 2).sum(0); r = smooth(x, .005)[::240]
+    return {"attack_s": round(p / SR, 3), "time_to_-20db_s": fall(-20), "time_to_-40db_s": fall(-40), "brightness_hz": int((f * s).sum() / max(s.sum(), 1e-12)),
+            "hits": int(((r[2:-1] > r[1:-2] * 1.8) & (r[2:-1] > r.max() * .08) & (r[2:-1] >= r[3:])).sum()), **{k + "_%": v for k, v in bands(x).items()}}
+
+
+def compare(a):
+    m, r = shape(load(a.mix)), shape(load(a.reference))
+    print(f"{'':18}{'yours':>10}{'reference':>11}")
+    for k in m: print(f"{k:18}{str(m[k]):>10}{str(r[k]):>11}")
+    tips = []
+    if m["brightness_hz"] > r["brightness_hz"] * 1.35: tips.append("too bright: lowpass, or pitch recordings down")
+    if m["brightness_hz"] < r["brightness_hz"] / 1.35: tips.append("too dull: raise the transient or the high layers")
+    if m["low_%"] + m["sub_%"] < (r["low_%"] + r["sub_%"]) / 2 - 3: tips.append("light on weight: raise the body around 90-300 Hz")
+    if (m["time_to_-20db_s"] or 9) > (r["time_to_-20db_s"] or 9) * 1.5: tips.append("rings too long: shorten tails or lower the room")
+    if (m["time_to_-20db_s"] or 9) < (r["time_to_-20db_s"] or 9) / 1.5: tips.append("dies too fast: longer tail or more settling pieces")
+    print("\n".join("- " + t for t in tips) or "- close in shape and balance")
+
+
+# ---------- game pack ----------
+LUA = """--!strict
+-- Sound bank made by Sound Forge. Put this ModuleScript in ReplicatedStorage.
+-- 1) Upload the OGG files. 2) Paste each asset ID over the matching 0.
+-- Use: require(game.ReplicatedStorage.SoundBank).play("NAME", somePart)
+local Bank = {}
+
+Bank.sounds = {
+%s} :: {[string]: {ids: {number}, volume: number, looped: boolean}}
+
+local last: {[string]: number} = {}
+
+function Bank.play(name: string, parent: Instance?): Sound?
+	local entry = Bank.sounds[name]
+	if not entry then
+		warn("SoundBank has no sound named " .. name)
+		return nil
+	end
+	local ready = {}
+	for _, id in entry.ids do
+		if id ~= 0 then
+			table.insert(ready, id)
+		end
+	end
+	if #ready == 0 then
+		warn("SoundBank: paste the asset IDs for " .. name)
+		return nil
+	end
+	local pick = math.random(#ready)
+	if #ready > 1 and ready[pick] == last[name] then
+		pick = pick %% #ready + 1 -- never the same take twice in a row
+	end
+	last[name] = ready[pick]
+	local sound = Instance.new("Sound")
+	sound.SoundId = "rbxassetid://" .. ready[pick]
+	sound.Volume = entry.volume
+	sound.Looped = entry.looped
+	if not entry.looped then
+		sound.PlaybackSpeed = 0.96 + math.random() * 0.08
+	end
+	sound.Parent = parent or game:GetService("SoundService")
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	sound:Play()
+	return sound
+end
+
+return Bank
+"""
+
+
+def pack(a):
+    """Render a folder of recipes into upload-ready files, one preview and a Roblox module."""
+    from concurrent.futures import ThreadPoolExecutor
+    recipes = [p for p in sorted(Path(a.folder).glob("*.json")) if "layers" in json.loads(p.read_text())]
+    if not recipes: sys.exit(f"no recipes in {a.folder}")
+    out = Path(a.out); (out / "upload").mkdir(parents=True, exist_ok=True); lua, listing, preview = [], [], []; clock = 0.0
+    def run(p):
+        work = out / "work" / p.stem
+        r = subprocess.run([sys.executable, __file__, "render", str(p), "--out", str(work)], capture_output=True, text=True)
+        return p, work, r
+    with ThreadPoolExecutor(3) as ex: done = list(ex.map(run, recipes))
+    for p, work, r in done:
+        if r.returncode: sys.exit(f"{p.name}: {r.stderr[-600:]}")
+        R = json.loads(p.read_text()); rep = json.loads((work / "report.json").read_text()); loop = R.get("master", {}).get("loop"); n = 0
+        for f in [work / "mix.wav"] + [work / f"variation_{i}.wav" for i in range(1, R.get("variations", 0) + 1)]:
+            x = load(f); n += 1; cut = 0
+            if not loop:  # silence at the start would make the game sound late
+                e = smooth(x, .002); on = np.flatnonzero(e > e.max() * amp(-45)); cut = max(int(np.flatnonzero(e > e.max() * amp(-32))[0]) - 144, 0); x[:, cut:cut + 48] *= np.linspace(0, 1, 48); end = min(on[-1] + int(.05 * SR), x.shape[1])
+                x = x[:, cut:end]; k = min(480, x.shape[1]); x[:, -k:] *= np.linspace(1, 0, k)
+            save(out / "work" / "t.wav", x); name = f"{p.stem}_{n}.ogg"
+            ff("-i", out / "work" / "t.wav", *(["-ac", 1] if a.mono else []), "-c:a", "libvorbis", "-q:a", 7, out / "upload" / name)
+            if n == 1:
+                hit = {b: round(float(t - cut / SR), 3) for b, t in R.get("beats", {}).items()}; bad = [c["check"] for c in rep["checks"] if not c["pass"]]
+                listing.append(f"{int(clock // 60)}:{clock % 60:04.1f}  {p.stem}  ({R.get('variations', 0) + 1} files, hits at {hit or '-'}){'  CHECK: ' + ', '.join(bad) if bad else ''}")
+            if n <= 2:
+                y = x[:, :4 * SR]; preview += [y, np.zeros((2, SR // 2))]; clock += y.shape[1] / SR + .5
+        lua.append(f'\t["{p.stem}"] = {{ids = {{{", ".join(["0"] * n)}}}, volume = 0.7, looped = {"true" if loop else "false"}}},\n'); preview.append(np.zeros((2, SR // 2))); clock += .5
+    save(out / "work" / "p.wav", np.concatenate(preview, 1)); ff("-i", out / "work" / "p.wav", "-b:a", "192k", out / "preview.mp3")
+    (out / "SoundBank.lua").write_text(LUA % "".join(lua)); (out / "LIST.txt").write_text("Order in preview.mp3:\n" + "\n".join(listing) + "\n"); print("\n".join(listing))
 
 
 def mux(a):
@@ -409,6 +579,8 @@ if __name__ == "__main__":
     p = S.add_parser("study"); p.add_argument("video"); p.add_argument("--out", default="work"); p.add_argument("--from", dest="start", type=float, default=0); p.add_argument("--to", dest="end", type=float); p.set_defaults(f=study)
     p = S.add_parser("render"); p.add_argument("recipe"); p.add_argument("--out", default="out"); p.set_defaults(f=render)
     p = S.add_parser("library"); p.add_argument("folder"); p.set_defaults(f=library)
-    p = S.add_parser("find"); p.add_argument("words", nargs="+"); p.add_argument("--get"); p.add_argument("--max", type=int, default=15); p.set_defaults(f=find)
+    p = S.add_parser("find"); p.add_argument("words", nargs="+"); p.add_argument("--get"); p.add_argument("--max", type=int, default=20); p.add_argument("--max-dur", type=float); p.set_defaults(f=find)
+    p = S.add_parser("compare"); p.add_argument("mix"); p.add_argument("reference"); p.set_defaults(f=compare)
+    p = S.add_parser("pack"); p.add_argument("folder"); p.add_argument("--out", default="pack"); p.add_argument("--mono", action="store_true"); p.set_defaults(f=pack)
     p = S.add_parser("mux"); p.add_argument("video"); p.add_argument("audio"); p.add_argument("--out", default="out"); p.set_defaults(f=mux)
     a = P.parse_args(); a.f(a)

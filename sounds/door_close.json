@@ -1,0 +1,103 @@
+{
+ "name": "door_close",
+ "duration": 1.5,
+ "seed": 21,
+ "beats": {
+  "shut": 0.42
+ },
+ "variations": 2,
+ "master": {
+  "target_lufs": -18,
+  "measure": "momentary",
+  "ceiling_db": -1
+ },
+ "layers": [
+  {
+   "name": "creak",
+   "role": "hinge",
+   "at": "shut-0.36",
+   "align": "onset",
+   "gain_db": -11,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -2,
+    "path": "bundled:foley_hinge-01.ogg"
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ]
+  },
+  {
+   "name": "slam",
+   "role": "door meets frame",
+   "at": "shut",
+   "align": "onset",
+   "gain_db": 0,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 0,
+    "paths": [
+     "bundled:door_close_04.ogg",
+     "bundled:door_close_03.ogg",
+     "bundled:door_close_01.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.2
+    }
+   ]
+  },
+  {
+   "name": "latch",
+   "role": "latch",
+   "at": "shut+0.05",
+   "align": "onset",
+   "gain_db": -14,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 2,
+    "paths": [
+     "bundled:metal_hit_01.ogg",
+     "bundled:metal_hit_03.ogg"
+    ],
+    "dur": 0.12
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 900
+    },
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ]
+  }
+ ]
+}

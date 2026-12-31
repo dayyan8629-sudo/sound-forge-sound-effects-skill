@@ -1,9 +1,9 @@
 {
  "name": "coffee_cup_clunk",
- "duration": 1.9,
- "seed": 12,
+ "duration": 2.0,
+ "seed": 21,
  "beats": {
-  "hit": 0.08
+  "hit": 0.05
  },
  "variations": 3,
  "master": {
@@ -16,14 +16,14 @@
    "name": "hit_1",
    "role": "first hit",
    "at": "hit",
-   "align": "start",
+   "align": "onset",
    "gain_db": 0,
    "pan": 0,
    "source": {
     "gen": "sample",
-    "path": "recordings/ceramic_bowl_2.wav",
     "start": 0,
     "pitch_st": 0,
+    "path": "bundled:ceramic_bowl_2.ogg",
     "dur": 0.24
    },
    "chain": [
@@ -33,28 +33,54 @@
     },
     {
      "op": "fade",
-     "out": 0.04
+     "out": 0.03
     },
     {
-     "op": "reverb",
-     "decay": 0.35,
-     "mix": 0.08,
-     "dark": 5000
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
+    }
+   ]
+  },
+  {
+   "name": "weight",
+   "role": "floor thud",
+   "at": "hit",
+   "align": "onset",
+   "gain_db": -8,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": 1,
+    "paths": [
+     "bundled:foley_thump-02.ogg",
+     "bundled:foley_thump-01.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "lowpass",
+     "freq": 500
+    },
+    {
+     "op": "fade",
+     "out": 0.03
     }
    ]
   },
   {
    "name": "bounce_2",
    "role": "second hit",
-   "at": "hit+0.27",
-   "align": "peak",
+   "at": "hit+0.26",
+   "align": "onset",
    "gain_db": -6,
    "pan": 0.1,
    "source": {
     "gen": "sample",
-    "path": "recordings/ceramic_bowl_1.wav",
     "start": 0,
     "pitch_st": 1,
+    "path": "bundled:ceramic_bowl_1.ogg",
     "dur": 0.3
    },
    "chain": [
@@ -64,28 +90,28 @@
     },
     {
      "op": "fade",
-     "out": 0.04
+     "out": 0.03
     },
     {
-     "op": "reverb",
-     "decay": 0.35,
-     "mix": 0.08,
-     "dark": 5000
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
     }
-   ]
+   ],
+   "jitter": 0.03
   },
   {
    "name": "bounce_3",
    "role": "third hit",
-   "at": "hit+0.44",
-   "align": "peak",
+   "at": "hit+0.42",
+   "align": "onset",
    "gain_db": -10,
    "pan": 0.15,
    "source": {
     "gen": "sample",
-    "path": "recordings/ceramic_bowl_4.wav",
     "start": 0.44,
     "pitch_st": 1,
+    "path": "bundled:ceramic_bowl_4.ogg",
     "dur": 0.3
    },
    "chain": [
@@ -95,28 +121,28 @@
     },
     {
      "op": "fade",
-     "out": 0.04
+     "out": 0.03
     },
     {
-     "op": "reverb",
-     "decay": 0.35,
-     "mix": 0.08,
-     "dark": 5000
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
     }
-   ]
+   ],
+   "jitter": 0.03
   },
   {
    "name": "bounce_4",
    "role": "wobble",
-   "at": "hit+0.55",
-   "align": "peak",
+   "at": "hit+0.53",
+   "align": "onset",
    "gain_db": -13,
    "pan": 0.2,
    "source": {
     "gen": "sample",
-    "path": "recordings/ceramic_bowl_5.wav",
     "start": 0.48,
     "pitch_st": 1,
+    "path": "bundled:ceramic_bowl_5.ogg",
     "dur": 0.35
    },
    "chain": [
@@ -126,15 +152,15 @@
     },
     {
      "op": "fade",
-     "out": 0.04
+     "out": 0.03
     },
     {
-     "op": "reverb",
-     "decay": 0.35,
-     "mix": 0.08,
-     "dark": 5000
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
     }
-   ]
+   ],
+   "jitter": 0.03
   },
   {
    "name": "settle",
@@ -145,9 +171,9 @@
    "pan": 0.25,
    "source": {
     "gen": "sample",
-    "path": "recordings/ceramic_bowl_4.wav",
     "start": 1.0,
     "pitch_st": 2,
+    "path": "bundled:ceramic_bowl_4.ogg",
     "dur": 0.85
    },
    "chain": [
@@ -157,13 +183,12 @@
     },
     {
      "op": "fade",
-     "out": 0.04
+     "out": 0.03
     },
     {
-     "op": "reverb",
-     "decay": 0.35,
-     "mix": 0.08,
-     "dark": 5000
+     "op": "room",
+     "name": "bedroom",
+     "mix": 0.12
     }
    ]
   }

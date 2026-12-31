@@ -1,6 +1,6 @@
 ---
 name: sound-forge
-description: Designs layered, game-ready sound effects from a description or a silent video, using code-built layers that are timed to the frame, mixed, and measured. Use whenever the user wants a sound effect, SFX, foley, ambience, UI sound, whoosh, impact, explosion, slash, magic or reward sound, wants sound added to a silent clip, VFX or animation, or says a sound is weak, thin, harsh or too synthetic, for Roblox, Unity, Unreal, Godot or video editing. Not for composing songs, voice-over or transcription.
+description: Designs layered, game-ready sound effects from a description or a silent video, using real recordings and code-built layers that are timed to the frame, mixed, and measured. Use whenever the user wants a sound effect, SFX, foley, ambience, UI sound, whoosh, impact, explosion, slash, magic or reward sound, wants sound added to a silent clip, VFX or animation, a whole game sound pack, or says a sound is weak, thin, harsh, fake or too synthetic, for Roblox, Unity, Unreal, Godot or video editing. Not for composing songs, voice-over or transcription.
 ---
 
 # Sound Forge
@@ -54,21 +54,34 @@ Many game sounds want both: a recorded impact under a synthetic effect.
 
 Find recordings, in this order:
 1. The user's own: `python sfx.py library path/to/sounds` measures them.
-2. The built-in search over 1,600 CC0 recordings (needs access to
-   raw.githubusercontent.com). Look first, then save the few that fit:
+2. The built-in search. It covers about 85 recordings bundled with this skill
+   (work offline) and thousands more CC0 files online (needs access to
+   raw.githubusercontent.com). Look first, then save only what fits:
 
-       python sfx.py find plate glass
-       python sfx.py find plate_sweep --max 4 --get recordings
+       python sfx.py find footstep wood
+       python sfx.py find plate sweep --max 4 --get recordings
 
-   Search the material and action, not the object: for a cup, try plate, glass,
-   dish. Saved files are logged with author and licence in `SOURCES.csv`.
-3. If neither has it, say so and ask the user for a recording.
+   Search the material and action, not the object: for a cup, try plate, ceramic,
+   glass, dish. Use a result named `bundled:x.ogg` directly as a path. Downloads are
+   checked against the catalogue and logged with author and licence in `SOURCES.csv`.
+3. If neither has it, say so and ask the user to record it on a phone.
+
+The libraries are labelled CC0 by their collectors, and a few files may be
+processed or partly synthetic. Say where a sound came from; do not promise more.
 
 Filenames can mislead, so run `library` on what you save and choose by length,
 peak time and balance. Keep processing light (trim, small pitch shifts, a
 highpass, a little room): heavy processing makes real recordings sound fake.
 Pitch glass down 3-5 semitones for ceramic. Use a different recording for each
 bounce or piece; repeating one is the quickest way to sound artificial.
+
+What makes built-up foley believable:
+- Every layer shares one real place: the same `room` op with a similar `mix`.
+- Order of events: contact, break, then pieces landing later, quieter and spread out.
+- `align: "onset"` for recordings, so silence before the hit cannot make it late.
+- `paths` with several takes, so each variation uses different recordings, and
+  `jitter` on late pieces so they never land in the same rhythm.
+- A small thud under the hit; without the floor, objects sound weightless.
 
 Use only recordings the user has the right to use. CC0 is the simplest licence;
 note source, author and licence for each one. Measure a reference sound to learn
@@ -107,6 +120,13 @@ no onset to find. Do not loosen a check to make it pass; explain it instead.
 | Late or early | fix the beat time, `align: "peak"` for slow attacks |
 | Layer flagged inaudible | raise it, move it to a free range, or delete it |
 
+With a reference sound, or a trusted recording of the same event, compare shapes:
+
+    python sfx.py compare out/mix.wav reference.wav
+
+It lists attack, decay, brightness and balance side by side. Follow it where it
+supports the brief; a match in numbers is not proof of a match by ear.
+
 ### 7. Deliver
 
 For a video, put the sound on it:
@@ -119,11 +139,22 @@ Then ask one concrete question, such as "is the hit heavy enough?". Translate th
 answer with the table above, change the recipe and re-render. If the project has
 a place for notes, offer to save lasting taste preferences there.
 
-## Game notes
+## Game packs
 
-- Export short one-shots separately, not one long mix, so the game can trigger
-  each on its own event. Set `variations` to 3-5 for sounds that repeat.
-- For loops (ambience, engines) set `"loop": true` in `master`; the end is
-  crossfaded into the start.
-- Roblox: upload the OGG or MP3, then pick a random variation per hit and vary
-  `PlaybackSpeed` between 0.95 and 1.05. Uploading needs the user's own account.
+For several sounds, or any Roblox game, put the recipes in one folder and run:
+
+    python sfx.py pack recipes --out pack
+
+It makes `upload/` (every take as OGG, with starting silence trimmed so the game does not
+sound late), `preview.mp3` (all sounds in a row, good for a phone), `LIST.txt`
+(times in the preview, hit offsets, failed checks) and `SoundBank.lua`. Add
+`--mono` for sounds placed in the 3D world. Send the preview and list first.
+
+- Set `variations` to 3-5 for sounds that repeat, 1-2 for rare ones.
+- Agree the main hit first, then build the rest from similar layers, room and
+  loudness so the pack sounds like one game.
+- Loops: set `"loop": true` in `master`; the end is crossfaded into the start.
+- Roblox: the user uploads the OGG files from their own account and pastes the IDs
+  back in file order. Fill them into `SoundBank.lua`, which plays a random take,
+  never the same twice in a row. Then `SoundBank.play("name", part)`.
+- When a hit offset is not near 0, start the sound that much before the hit.

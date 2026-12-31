@@ -1,0 +1,172 @@
+{
+ "name": "explosion_big",
+ "duration": 3.2,
+ "seed": 21,
+ "beats": {
+  "hit": 0.05
+ },
+ "variations": 2,
+ "master": {
+  "target_lufs": -12,
+  "measure": "momentary",
+  "ceiling_db": -1,
+  "drive": 1.6
+ },
+ "layers": [
+  {
+   "name": "blast",
+   "role": "recorded blast",
+   "at": "hit",
+   "align": "onset",
+   "gain_db": 0,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -2,
+    "paths": [
+     "bundled:boom-01.ogg",
+     "bundled:boom-02.ogg",
+     "bundled:boom-03.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "punch",
+     "db": 6
+    },
+    {
+     "op": "room",
+     "name": "parking",
+     "mix": 0.12
+    }
+   ]
+  },
+  {
+   "name": "crack",
+   "role": "sharp front",
+   "at": "hit",
+   "align": "onset",
+   "gain_db": -6,
+   "pan": 0,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -4,
+    "paths": [
+     "bundled:foley_break-01.ogg",
+     "bundled:foley_break-02.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "drive",
+     "amount": 3
+    },
+    {
+     "op": "decay",
+     "time": 0.25
+    }
+   ]
+  },
+  {
+   "name": "sub",
+   "role": "felt weight",
+   "at": "hit",
+   "gain_db": -6,
+   "source": {
+    "gen": "tone",
+    "dur": 1,
+    "freq": [
+     [
+      0,
+      120
+     ],
+     [
+      0.1,
+      55
+     ],
+     [
+      1,
+      36
+     ]
+    ]
+   },
+   "chain": [
+    {
+     "op": "decay",
+     "time": 0.9
+    }
+   ]
+  },
+  {
+   "name": "debris",
+   "role": "rubble falls",
+   "at": "hit+0.25",
+   "align": "start",
+   "gain_db": -12,
+   "pan": -0.3,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -4,
+    "paths": [
+     "bundled:foley_stone_roll-01.ogg",
+     "bundled:foley_stone_roll-03.ogg",
+     "bundled:foley_stone_roll-02.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "parking",
+     "mix": 0.15
+    }
+   ],
+   "jitter": 0.1
+  },
+  {
+   "name": "chips",
+   "role": "small rubble",
+   "at": "hit+0.55",
+   "align": "onset",
+   "gain_db": -16,
+   "pan": 0.4,
+   "source": {
+    "gen": "sample",
+    "start": 0,
+    "pitch_st": -3,
+    "paths": [
+     "bundled:foley_chip-01.ogg",
+     "bundled:foley_chip-02.ogg",
+     "bundled:foley_chip-03.ogg",
+     "bundled:foley_chip-04.ogg"
+    ]
+   },
+   "chain": [
+    {
+     "op": "fade",
+     "out": 0.03
+    },
+    {
+     "op": "room",
+     "name": "parking",
+     "mix": 0.15
+    }
+   ],
+   "jitter": 0.15
+  }
+ ]
+}

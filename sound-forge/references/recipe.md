@@ -23,7 +23,9 @@ from the start of the layer.
 
 ## Layer fields
 - `at`: seconds, a beat name, or beat plus offset (`"hit+0.03"`).
-- `align`: which part of the layer lands on `at`: `start` (default), `peak`, `end`.
+- `align`: which part of the layer lands on `at`: `start` (default), `onset` (where a recording clearly begins), `peak`, `end`.
+  `end` counts echo too, so do not combine it with `room`, `reverb` or `delay`.
+- `jitter`: in variations, delay this layer by up to this many seconds.
 - `gain_db`; each layer is peak-normalized after its chain, so gains compare directly.
 - `pan`: curve from -1 to 1. Keep sub and body centred.
 - `duck`: `{"at": "hit", "db": 9, "release": 0.3}` lowers this layer at that time.
@@ -35,7 +37,8 @@ from the start of the layer.
 - `modal`: struck object. `freq`, `material` = metal, glass, wood, stone; `decay` seconds
 - `grains`: `dur`, `rate` curve (per second), `low`, `high` Hz, `size` seconds, `kind` = tone or noise.
   Noise = crackle and debris, tone = sparkle
-- `sample`: `path` (relative to the recipe), `start`, `dur`, `pitch_st`
+- `sample`: `path` (relative to the recipe, or `bundled:name.ogg`), `start`, `dur`, `pitch_st`.
+  Use `paths` with a list instead to give each variation a different take
 
 ## Chain operations (`op`), applied in order
 - `env` `points`; `decay` `time` (seconds to -60 dB), `attack`
@@ -43,6 +46,9 @@ from the start of the layer.
 - `drive` `amount` 1-10; `tremolo` `rate`, `depth`; `crush` `bits`
 - `delay` `time`, `feedback`, `mix`
 - `reverb` `decay`, `mix`, `dark` (Hz where highs die)
+- `room` `name` = bedroom, bathroom, stairs, hall, church, parking; `mix`. Real echoes, best for realism
+- `eq` `freq`, `gain_db`, `q`; `compress` `threshold_db`, `ratio`
+- `punch` `db` sharpens attacks, negative softens; `trim` `db` cuts silence at both ends
 - `reverse`; `pitch` `st`; `widen` `amount` 0-1; `fade` `in`, `out`
 
 ## Master
@@ -59,3 +65,4 @@ from the start of the layer.
 - **Charge-up**: rising `tone` saw voices + noise with rising lowpass, `align: "end"`, then a gap.
 - **Reward**: `modal` glass notes of a major chord 70 ms apart, then tone grains.
 - **Rain**: noise grains at rate 300+ over pink noise bandpassed 800-9000 Hz.
+- **Real object falling**: see `examples/coffee_cup_smash.json`. **Real punch**: `examples/punch_hit.json`.

@@ -1,0 +1,11 @@
+Order in preview.mp3:
+0:00.0  coffee_cup_clunk  (4 files, hits at {'hit': 0.002})
+0:03.9  coffee_cup_smash  (4 files, hits at {'hit': 0.023})
+0:07.0  coin_pickup  (3 files, hits at {'grab': 0.001})
+0:09.4  door_close  (3 files, hits at {'shut': 0.361})
+0:12.4  explosion_big  (3 files, hits at {'hit': 0.003})
+0:17.4  footstep_concrete  (5 files, hits at {'step': 0.003})
+0:19.2  footstep_wood  (4 files, hits at {'step': 0.01})
+0:21.2  punch_hit  (4 files, hits at {'hit': 0.003})
+0:23.6  rock_smash  (3 files, hits at {'hit': 0.001})
+0:27.3  sword_slash_real  (4 files, hits at {'hit': 0.219})
