@@ -46,13 +46,30 @@ space before the biggest moment; contrast makes a hit feel big, not volume alone
 
 ### 4. Choose sources
 
-If the user has recordings, measure them first:
+First decide: **is this a real-world sound?** Everyday things (dishes, doors,
+footsteps, cloth, water, wood, animals, cars) are judged against memory, and
+synthesis fails that test. Build those from recordings, with no synthetic layers
+beyond a quiet sub. Synthesis is right for energy, magic, UI, risers and booms.
+Many game sounds want both: a recorded impact under a synthetic effect.
 
-    python sfx.py library path/to/sounds
+Find recordings, in this order:
+1. The user's own: `python sfx.py library path/to/sounds` measures them.
+2. The built-in search over 1,600 CC0 recordings (needs access to
+   raw.githubusercontent.com). Look first, then save the few that fit:
 
-Prefer recordings for organic things (cloth, footsteps, animals, voices, wood);
-synthesis is weak there, so say so and ask for a recording if one is essential.
-Synthesis is strong for energy, magic, UI, sub hits, whooshes, wind and rain.
+       python sfx.py find plate glass
+       python sfx.py find plate_sweep --max 4 --get recordings
+
+   Search the material and action, not the object: for a cup, try plate, glass,
+   dish. Saved files are logged with author and licence in `SOURCES.csv`.
+3. If neither has it, say so and ask the user for a recording.
+
+Filenames can mislead, so run `library` on what you save and choose by length,
+peak time and balance. Keep processing light (trim, small pitch shifts, a
+highpass, a little room): heavy processing makes real recordings sound fake.
+Pitch glass down 3-5 semitones for ceramic. Use a different recording for each
+bounce or piece; repeating one is the quickest way to sound artificial.
+
 Use only recordings the user has the right to use. CC0 is the simplest licence;
 note source, author and licence for each one. Measure a reference sound to learn
 its length, balance and shape, but do not put it in the mix.
@@ -86,7 +103,7 @@ no onset to find. Do not loosen a check to make it pass; explain it instead.
 | Thin | body layer, less highpass |
 | Muddy | highpass tails at 150 Hz, shorten sub, cut reverb |
 | Harsh | lowpass at 8-10 kHz, less drive |
-| Too synthetic | more noise and grains, falling pitch curves, short room reverb, a real recording |
+| Too synthetic, not like real life | rebuild from recordings (step 4) rather than tuning the synthesis |
 | Late or early | fix the beat time, `align: "peak"` for slow attacks |
 | Layer flagged inaudible | raise it, move it to a free range, or delete it |
 

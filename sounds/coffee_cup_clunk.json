@@ -1,320 +1,169 @@
 {
  "name": "coffee_cup_clunk",
- "duration": 1.6,
+ "duration": 1.9,
  "seed": 12,
  "beats": {
-  "hit": 0.05
+  "hit": 0.08
  },
  "variations": 3,
  "master": {
-  "target_lufs": -17,
+  "target_lufs": -20,
   "measure": "momentary",
-  "ceiling_db": -1,
-  "drive": 1.2
+  "ceiling_db": -1
  },
  "layers": [
   {
-   "name": "clunk_1",
-   "role": "ceramic bounce",
-   "at": "hit+0",
+   "name": "hit_1",
+   "role": "first hit",
+   "at": "hit",
+   "align": "start",
    "gain_db": 0,
+   "pan": 0,
    "source": {
-    "gen": "modal",
-    "material": "stone",
-    "freq": 640,
-    "decay": 0.14
+    "gen": "sample",
+    "path": "recordings/ceramic_bowl_2.wav",
+    "start": 0,
+    "pitch_st": 0,
+    "dur": 0.24
    },
    "chain": [
     {
+     "op": "highpass",
+     "freq": 90
+    },
+    {
+     "op": "fade",
+     "out": 0.04
+    },
+    {
      "op": "reverb",
-     "decay": 0.45,
-     "mix": 0.15,
+     "decay": 0.35,
+     "mix": 0.08,
      "dark": 5000
     }
    ]
   },
   {
-   "name": "tap_1",
-   "role": "contact",
-   "at": "hit+0",
-   "gain_db": -8,
-   "source": {
-    "gen": "noise",
-    "color": "white",
-    "dur": 0.02
-   },
-   "chain": [
-    {
-     "op": "bandpass",
-     "low": 1200,
-     "high": 7000
-    },
-    {
-     "op": "decay",
-     "time": 0.014
-    }
-   ]
-  },
-  {
-   "name": "clunk_2",
-   "role": "ceramic bounce",
-   "at": "hit+0.17",
+   "name": "bounce_2",
+   "role": "second hit",
+   "at": "hit+0.27",
+   "align": "peak",
    "gain_db": -6,
+   "pan": 0.1,
    "source": {
-    "gen": "modal",
-    "material": "stone",
-    "freq": 675,
-    "decay": 0.14
+    "gen": "sample",
+    "path": "recordings/ceramic_bowl_1.wav",
+    "start": 0,
+    "pitch_st": 1,
+    "dur": 0.3
    },
    "chain": [
     {
+     "op": "highpass",
+     "freq": 120
+    },
+    {
+     "op": "fade",
+     "out": 0.04
+    },
+    {
      "op": "reverb",
-     "decay": 0.45,
-     "mix": 0.15,
+     "decay": 0.35,
+     "mix": 0.08,
      "dark": 5000
     }
    ]
   },
   {
-   "name": "tap_2",
-   "role": "contact",
-   "at": "hit+0.17",
-   "gain_db": -14,
+   "name": "bounce_3",
+   "role": "third hit",
+   "at": "hit+0.44",
+   "align": "peak",
+   "gain_db": -10,
+   "pan": 0.15,
    "source": {
-    "gen": "noise",
-    "color": "white",
-    "dur": 0.02
+    "gen": "sample",
+    "path": "recordings/ceramic_bowl_4.wav",
+    "start": 0.44,
+    "pitch_st": 1,
+    "dur": 0.3
    },
    "chain": [
     {
-     "op": "bandpass",
-     "low": 1200,
-     "high": 7000
+     "op": "highpass",
+     "freq": 120
     },
     {
-     "op": "decay",
-     "time": 0.014
-    }
-   ]
-  },
-  {
-   "name": "clunk_3",
-   "role": "ceramic bounce",
-   "at": "hit+0.28",
-   "gain_db": -11,
-   "source": {
-    "gen": "modal",
-    "material": "stone",
-    "freq": 710,
-    "decay": 0.14
-   },
-   "chain": [
+     "op": "fade",
+     "out": 0.04
+    },
     {
      "op": "reverb",
-     "decay": 0.45,
-     "mix": 0.15,
+     "decay": 0.35,
+     "mix": 0.08,
      "dark": 5000
     }
    ]
   },
   {
-   "name": "tap_3",
-   "role": "contact",
-   "at": "hit+0.28",
-   "gain_db": -19,
-   "source": {
-    "gen": "noise",
-    "color": "white",
-    "dur": 0.02
-   },
-   "chain": [
-    {
-     "op": "bandpass",
-     "low": 1200,
-     "high": 7000
-    },
-    {
-     "op": "decay",
-     "time": 0.014
-    }
-   ]
-  },
-  {
-   "name": "clunk_4",
-   "role": "ceramic bounce",
-   "at": "hit+0.35",
-   "gain_db": -15,
-   "source": {
-    "gen": "modal",
-    "material": "stone",
-    "freq": 745,
-    "decay": 0.14
-   },
-   "chain": [
-    {
-     "op": "reverb",
-     "decay": 0.45,
-     "mix": 0.15,
-     "dark": 5000
-    }
-   ]
-  },
-  {
-   "name": "tap_4",
-   "role": "contact",
-   "at": "hit+0.35",
-   "gain_db": -23,
-   "source": {
-    "gen": "noise",
-    "color": "white",
-    "dur": 0.02
-   },
-   "chain": [
-    {
-     "op": "bandpass",
-     "low": 1200,
-     "high": 7000
-    },
-    {
-     "op": "decay",
-     "time": 0.014
-    }
-   ]
-  },
-  {
-   "name": "clunk_5",
-   "role": "ceramic bounce",
-   "at": "hit+0.4",
-   "gain_db": -18,
-   "source": {
-    "gen": "modal",
-    "material": "stone",
-    "freq": 780,
-    "decay": 0.14
-   },
-   "chain": [
-    {
-     "op": "reverb",
-     "decay": 0.45,
-     "mix": 0.15,
-     "dark": 5000
-    }
-   ]
-  },
-  {
-   "name": "tap_5",
-   "role": "contact",
-   "at": "hit+0.4",
-   "gain_db": -26,
-   "source": {
-    "gen": "noise",
-    "color": "white",
-    "dur": 0.02
-   },
-   "chain": [
-    {
-     "op": "bandpass",
-     "low": 1200,
-     "high": 7000
-    },
-    {
-     "op": "decay",
-     "time": 0.014
-    }
-   ]
-  },
-  {
-   "name": "ring",
-   "role": "cup ring",
-   "at": "hit",
+   "name": "bounce_4",
+   "role": "wobble",
+   "at": "hit+0.55",
+   "align": "peak",
    "gain_db": -13,
+   "pan": 0.2,
    "source": {
-    "gen": "modal",
-    "material": "glass",
-    "freq": 1350,
-    "decay": 0.35
+    "gen": "sample",
+    "path": "recordings/ceramic_bowl_5.wav",
+    "start": 0.48,
+    "pitch_st": 1,
+    "dur": 0.35
    },
    "chain": [
     {
+     "op": "highpass",
+     "freq": 150
+    },
+    {
+     "op": "fade",
+     "out": 0.04
+    },
+    {
      "op": "reverb",
-     "decay": 0.45,
-     "mix": 0.15,
+     "decay": 0.35,
+     "mix": 0.08,
      "dark": 5000
     }
    ]
   },
   {
-   "name": "floor",
-   "role": "weight",
-   "at": "hit",
-   "gain_db": -4,
+   "name": "settle",
+   "role": "rocks to rest",
+   "at": "hit+0.66",
+   "align": "start",
+   "gain_db": -16,
+   "pan": 0.25,
    "source": {
-    "gen": "tone",
-    "dur": 0.15,
-    "freq": [
-     [
-      0,
-      190
-     ],
-     [
-      0.05,
-      105
-     ]
-    ]
+    "gen": "sample",
+    "path": "recordings/ceramic_bowl_4.wav",
+    "start": 1.0,
+    "pitch_st": 2,
+    "dur": 0.85
    },
    "chain": [
     {
-     "op": "decay",
-     "time": 0.11
-    }
-   ]
-  },
-  {
-   "name": "roll",
-   "role": "rolling away",
-   "at": "hit+0.42",
-   "gain_db": -19,
-   "source": {
-    "gen": "noise",
-    "color": "brown",
-    "dur": 0.75
-   },
-   "chain": [
-    {
-     "op": "bandpass",
-     "low": 300,
-     "high": 1800
+     "op": "highpass",
+     "freq": 150
     },
     {
-     "op": "tremolo",
-     "rate": [
-      [
-       0,
-       11
-      ],
-      [
-       0.75,
-       5
-      ]
-     ],
-     "depth": 0.9
+     "op": "fade",
+     "out": 0.04
     },
     {
-     "op": "env",
-     "points": [
-      [
-       0,
-       0
-      ],
-      [
-       0.08,
-       1
-      ],
-      [
-       0.75,
-       0
-      ]
-     ]
+     "op": "reverb",
+     "decay": 0.35,
+     "mix": 0.08,
+     "dark": 5000
     }
    ]
   }

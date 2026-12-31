@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sound Forge engine: study video, render layered recipes, measure, mux."""
-import argparse, json, re, subprocess, sys, wave
+import argparse, csv, hashlib, io, json, re, subprocess, sys, urllib.parse, urllib.request, wave
 from pathlib import Path
 import numpy as np
 
@@ -358,6 +358,43 @@ def library(a):
                           "momentary_lufs": round(loudness(x)[1], 1), "energy_percent": bands(x)}))
 
 
+# Real CC0 recordings, pinned to one commit so results never change underneath a recipe.
+PACK = "https://raw.githubusercontent.com/zhuxu317/game-sfx-skill/7da7706b1afaed7a0620878203c302c022c3be18/"
+
+
+def fetch(path):
+    try:
+        with urllib.request.urlopen(PACK + urllib.parse.quote(path), timeout=30) as r: return r.read()
+    except OSError as e:
+        sys.exit(f"could not download recordings ({e}). Without network access, ask the user for recordings instead.")
+
+
+def find(a):
+    rows = [r for r in csv.DictReader(io.StringIO(fetch("catalog.csv").decode("utf-8-sig"))) if r["license"] == "CC0-1.0"]
+    hits = []
+    for r in rows:
+        name, text = r["event_id"].lower(), " ".join([r["event_id"], r["tags"], r["original"]]).lower()
+        score = sum(2 * (w in name) + (w in text) for w in map(str.lower, a.words))
+        if score: hits.append((score, r))
+    hits = [r for _, r in sorted(hits, key=lambda h: (-h[0], h[1]["path"]))][:a.max]
+    if not hits: print("nothing found; try simpler or related words (cup -> plate, glass, dish)")
+    for r in hits: print(f"{Path(r['path']).name}  {float(r['duration_s']):.2f}s  by {r['authors']}  ({r['original'][:60]})")
+    if not a.get or not hits: return
+    out = Path(a.get); out.mkdir(parents=True, exist_ok=True); log = out / "SOURCES.csv"
+    known = {r["file"] for r in csv.DictReader(log.open(encoding="utf-8"))} if log.exists() else set()
+    with log.open("a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if not known and not log.stat().st_size: w.writerow(["file", "author", "licence", "source"])
+        for r in hits:
+            n = Path(r["path"]).name
+            if n in known and (out / n).exists(): continue
+            data = fetch(r["path"])
+            if hashlib.sha256(data).hexdigest() != r["sha256"]: sys.exit(f"{n} does not match the catalogue; not saved")
+            (out / n).write_bytes(data)
+            if n not in known: w.writerow([n, r["authors"], r["license"], r["source_pages"]])
+    print(f"saved to {out}, sources in {log}")
+
+
 def mux(a):
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True); w = out / "with_sound.mp4"; _, dur = probe(a.video)
     ff("-i", a.video, "-i", a.audio, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-crf", 18, "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
@@ -372,5 +409,6 @@ if __name__ == "__main__":
     p = S.add_parser("study"); p.add_argument("video"); p.add_argument("--out", default="work"); p.add_argument("--from", dest="start", type=float, default=0); p.add_argument("--to", dest="end", type=float); p.set_defaults(f=study)
     p = S.add_parser("render"); p.add_argument("recipe"); p.add_argument("--out", default="out"); p.set_defaults(f=render)
     p = S.add_parser("library"); p.add_argument("folder"); p.set_defaults(f=library)
+    p = S.add_parser("find"); p.add_argument("words", nargs="+"); p.add_argument("--get"); p.add_argument("--max", type=int, default=15); p.set_defaults(f=find)
     p = S.add_parser("mux"); p.add_argument("video"); p.add_argument("audio"); p.add_argument("--out", default="out"); p.set_defaults(f=mux)
     a = P.parse_args(); a.f(a)
