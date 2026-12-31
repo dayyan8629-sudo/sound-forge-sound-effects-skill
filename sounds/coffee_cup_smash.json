@@ -1,0 +1,356 @@
+{
+ "name": "coffee_cup_smash",
+ "duration": 1.8,
+ "seed": 11,
+ "beats": {
+  "hit": 0.05
+ },
+ "variations": 3,
+ "master": {
+  "target_lufs": -16,
+  "measure": "momentary",
+  "ceiling_db": -1,
+  "drive": 1.2
+ },
+ "layers": [
+  {
+   "name": "crack",
+   "role": "transient",
+   "at": "hit",
+   "gain_db": 0,
+   "source": {
+    "gen": "noise",
+    "color": "white",
+    "dur": 0.05
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 1500
+    },
+    {
+     "op": "decay",
+     "time": 0.035
+    }
+   ]
+  },
+  {
+   "name": "ceramic",
+   "role": "cup body",
+   "at": "hit",
+   "gain_db": -3,
+   "source": {
+    "gen": "modal",
+    "material": "stone",
+    "freq": 820,
+    "decay": 0.16
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ]
+  },
+  {
+   "name": "ceramic_high",
+   "role": "brittle edge",
+   "at": "hit",
+   "gain_db": -7,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 1900,
+    "decay": 0.22
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ]
+  },
+  {
+   "name": "floor",
+   "role": "weight",
+   "at": "hit",
+   "gain_db": -5,
+   "source": {
+    "gen": "tone",
+    "dur": 0.15,
+    "freq": [
+     [
+      0,
+      210
+     ],
+     [
+      0.05,
+      110
+     ]
+    ]
+   },
+   "chain": [
+    {
+     "op": "decay",
+     "time": 0.11
+    }
+   ]
+  },
+  {
+   "name": "shard_1",
+   "role": "pieces landing",
+   "at": "hit+0.035",
+   "gain_db": -9,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 2150,
+    "decay": 0.13
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ],
+   "pan": -0.4
+  },
+  {
+   "name": "shard_2",
+   "role": "pieces landing",
+   "at": "hit+0.075",
+   "gain_db": -11,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 3100,
+    "decay": 0.13
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ],
+   "pan": 0.4
+  },
+  {
+   "name": "shard_3",
+   "role": "pieces landing",
+   "at": "hit+0.13",
+   "gain_db": -11,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 1750,
+    "decay": 0.13
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ],
+   "pan": 0.15
+  },
+  {
+   "name": "shard_4",
+   "role": "pieces landing",
+   "at": "hit+0.21",
+   "gain_db": -14,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 2700,
+    "decay": 0.13
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ],
+   "pan": -0.55
+  },
+  {
+   "name": "shard_5",
+   "role": "pieces landing",
+   "at": "hit+0.31",
+   "gain_db": -17,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 3600,
+    "decay": 0.13
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ],
+   "pan": 0.5
+  },
+  {
+   "name": "shard_6",
+   "role": "pieces landing",
+   "at": "hit+0.44",
+   "gain_db": -20,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 2300,
+    "decay": 0.13
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ],
+   "pan": -0.2
+  },
+  {
+   "name": "scatter",
+   "role": "small bits",
+   "at": "hit+0.02",
+   "gain_db": -11,
+   "source": {
+    "gen": "grains",
+    "dur": 0.8,
+    "rate": [
+     [
+      0,
+      150
+     ],
+     [
+      0.25,
+      50
+     ],
+     [
+      0.8,
+      4
+     ]
+    ],
+    "low": 2000,
+    "high": 8000,
+    "size": 0.012
+   },
+   "chain": [
+    {
+     "op": "env",
+     "points": [
+      [
+       0,
+       1
+      ],
+      [
+       0.8,
+       0.2
+      ]
+     ]
+    },
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ]
+  },
+  {
+   "name": "splash",
+   "role": "coffee",
+   "at": "hit+0.015",
+   "gain_db": -10,
+   "source": {
+    "gen": "noise",
+    "color": "pink",
+    "dur": 0.4
+   },
+   "chain": [
+    {
+     "op": "bandpass",
+     "low": 350,
+     "high": [
+      [
+       0,
+       4500
+      ],
+      [
+       0.35,
+       1200
+      ]
+     ]
+    },
+    {
+     "op": "tremolo",
+     "rate": [
+      [
+       0,
+       38
+      ],
+      [
+       0.4,
+       17
+      ]
+     ],
+     "depth": 0.7
+    },
+    {
+     "op": "decay",
+     "time": 0.38,
+     "attack": 0.015
+    }
+   ]
+  },
+  {
+   "name": "drips",
+   "role": "coffee drops",
+   "at": "hit+0.12",
+   "gain_db": -15,
+   "source": {
+    "gen": "grains",
+    "kind": "tone",
+    "dur": 0.7,
+    "rate": [
+     [
+      0,
+      40
+     ],
+     [
+      0.7,
+      6
+     ]
+    ],
+    "low": 500,
+    "high": 1700,
+    "size": 0.02
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 0.45,
+     "mix": 0.15,
+     "dark": 5000
+    }
+   ]
+  }
+ ]
+}
