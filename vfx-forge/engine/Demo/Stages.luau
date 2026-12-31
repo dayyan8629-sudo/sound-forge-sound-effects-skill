@@ -1,4 +1,5 @@
 -- Backdrops and camera angles for the demo, one per effect. Not needed in your own game.
+-- An effect without an entry in List uses its own Preview table, see Stages.Get.
 local v3 = Vector3.new
 local hex = function(s)
 	return Color3.fromHex(s)
@@ -35,8 +36,6 @@ local function dark(parent)
 end
 
 local Stages = {}
-
-Stages.Order = { "GraveRise", "VoidBeam", "SmokeBloom", "EclipseDragon", "KoiLeap", "ToonBoom", "StarWarp" }
 
 -- eye and look: the camera. at: where on the stage the effect plays
 Stages.List = {
@@ -114,5 +113,37 @@ Stages.List = {
 		end,
 	},
 }
+
+-- Preview = { Eye, Look, At, Floor, Wall, Ambient, Sun, Dummy } in an effect module, all optional
+function Stages.Get(name, effect)
+	local own = effect.Preview
+	if not own then
+		return Stages.List[name] or Stages.Get(name, { Preview = {} })
+	end
+	local at = own.At or Vector3.zero
+	return {
+		eye = own.Eye or v3(0, 9, 30),
+		look = own.Look or v3(0, 4, 0),
+		at = at,
+		ambient = own.Ambient or hex("5A5F6E"),
+		sun = own.Sun or 0.7,
+		build = function(parent)
+			room(parent, own.Floor or hex("2A2D38"), own.Wall or hex("14151B"))
+			if own.Dummy then
+				-- a grey 5-stud character, to judge size and to show who casts or gets hit
+				for _, d in own.Dummy do
+					local grey = hex("9A9FAE")
+					for _, b in {
+						{ v3(0, 4.5, 0), v3(1.2, 1, 1) }, { v3(0, 3, 0), v3(2, 2, 1) },
+						{ v3(-1.5, 3, 0), v3(1, 2, 1) }, { v3(1.5, 3, 0), v3(1, 2, 1) },
+						{ v3(-0.5, 1, 0), v3(1, 2, 1) }, { v3(0.5, 1, 0), v3(1, 2, 1) },
+					} do
+						part(parent, CFrame.new(d + b[1]), b[2] * 0.97, grey)
+					end
+				end
+			end
+		end,
+	}
+end
 
 return Stages

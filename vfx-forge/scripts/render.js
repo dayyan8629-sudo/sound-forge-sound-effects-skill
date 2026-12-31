@@ -1,8 +1,9 @@
 // Renders the JSON from simulate.luau with three.js, close to how Roblox draws Neon parts and Beams.
-//   node tools/render.js <sim folder> <three folder> <out folder> [width] [height] [step] [effect]
+// Called by vfx.py: render.js <sim folder> <three folder> <out folder> <width> <height> <every nth frame> <names> <view>
+// view: play (the effect's own camera), side behind or top (simulate.luau has already moved the camera)
 const fs = require('fs'), path = require('path'), http = require('http')
 const { chromium } = require('playwright')
-const [sim, three, out, W = '960', H = '540', STEP = '1', ONLY] = process.argv.slice(2)
+const [sim, three, out, W = '960', H = '540', STEP = '1', ONLY, VIEW = 'play'] = process.argv.slice(2)
 const w = +W, h = +H, step = +STEP
 
 const page_html = `<!doctype html><style>body{margin:0;background:#000}</style><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
@@ -52,6 +53,7 @@ function beam(b) {
 }
 window.setup = async name => {
   D = await (await fetch('/sim/'+name+'.json')).json()
+  if ('${VIEW}' !== 'play') D.stage = D.stage.filter(p => p[2][1] < 100) // no back wall from other sides
   scene = new T.Scene()
   camera = new T.PerspectiveCamera(40, ${w}/${h}, .1, 600); camera.position.set(...D.eye); camera.lookAt(...D.look)
   scene.add(new T.AmbientLight(col(D.ambient), 2.2))
@@ -84,12 +86,11 @@ const server = http.createServer((q, s) => {
   const p = await b.newPage({ viewport: { width: w, height: h } })
   p.on('pageerror', e => console.error(e)); p.on('console', m => m.type() === 'error' && console.error(m.text()))
   await p.goto('http://localhost:' + server.address().port + '/'); await p.waitForFunction('window.ready')
-  for (const f of fs.readdirSync(sim).filter(f => f.endsWith('.json') && (!ONLY || ONLY.split(',').includes(f.slice(0, -5))))) {
+  for (const f of fs.readdirSync(sim).filter(f => f.endsWith('.json') && f !== 'report.json' && (!ONLY || ONLY.split(',').includes(f.slice(0, -5))))) {
     const name = f.slice(0, -5), n = await p.evaluate(x => setup(x), name)
     fs.mkdirSync(path.join(out, name), { recursive: true })
     for (let i = 0, k = 0; i < n; i += step, k++)
       fs.writeFileSync(path.join(out, name, String(k).padStart(4, '0') + '.jpg'), Buffer.from((await p.evaluate(i => draw(i), i)).split(',')[1], 'base64'))
-    console.log(name, 'done')
   }
   await b.close(); server.close()
 })

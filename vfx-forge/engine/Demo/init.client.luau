@@ -1,4 +1,4 @@
--- Demo: plays every effect in a loop. Click a button or press 1-7 to pick one, 8 for all.
+-- Demo: plays every effect in a loop. Click a button or press 1-9 to pick one, 0 for all.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -6,6 +6,12 @@ local UserInputService = game:GetService("UserInputService")
 
 local VFX = require(game:GetService("ReplicatedStorage"):WaitForChild("VFXEngine"))
 local Stages = require(script:WaitForChild("Stages"))
+
+local Order = {}
+for name in VFX.Effects do
+	table.insert(Order, name)
+end
+table.sort(Order)
 
 local AT = CFrame.new(0, 200, 0)
 local playAll, index, current, stageFolder = true, 0, nil, nil
@@ -33,8 +39,8 @@ end)
 
 local function show(i)
 	index = i
-	local name = Stages.Order[i]
-	local stage = Stages.List[name]
+	local name = Order[i]
+	local stage = Stages.Get(name, VFX.Effects[name])
 	if current then
 		local old = current
 		current = nil
@@ -64,7 +70,7 @@ local function show(i)
 			if current == handle then
 				task.wait(0.35)
 				if current == handle then
-					show(if playAll then index % #Stages.Order + 1 else index)
+					show(if playAll then index % #Order + 1 else index)
 				end
 			end
 		end,
@@ -89,19 +95,19 @@ layout.Padding = UDim.new(0, 6)
 layout.Parent = bar
 
 local function pick(i)
-	playAll = i > #Stages.Order
+	playAll = i > #Order
 	show(if playAll then 1 else i)
 end
 
-for i = 1, #Stages.Order + 1 do
+for i = 1, #Order + 1 do
 	local b = Instance.new("TextButton")
 	b.LayoutOrder = i
-	b.Size = UDim2.new(1 / (#Stages.Order + 1), -6, 1, 0)
+	b.Size = UDim2.new(1 / (#Order + 1), -6, 1, 0)
 	b.BackgroundColor3 = Color3.fromRGB(35, 36, 48)
 	b.TextColor3 = Color3.new(1, 1, 1)
 	b.Font = Enum.Font.GothamBold
 	b.TextScaled = true
-	b.Text = if i > #Stages.Order then "8  Play all" else `{i}  {Stages.Order[i]}`
+	b.Text = if i > #Order then "0  Play all" else `{i}  {Order[i]}`
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = b
@@ -113,15 +119,20 @@ for i = 1, #Stages.Order + 1 do
 		pick(i)
 	end)
 	b.Parent = bar
-	if i <= #Stages.Order then
+	if i <= #Order then
 		buttons[i] = b
 	end
 end
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 UserInputService.InputBegan:Connect(function(input, processed)
-	local n = input.KeyCode.Value - Enum.KeyCode.One.Value + 1
-	if not processed and n >= 1 and n <= #Stages.Order + 1 then
+	local n = input.KeyCode.Value - Enum.KeyCode.Zero.Value
+	if processed or n < 0 or n > 9 then
+		return
+	end
+	if n == 0 then
+		pick(#Order + 1)
+	elseif n <= #Order then
 		pick(n)
 	end
 end)

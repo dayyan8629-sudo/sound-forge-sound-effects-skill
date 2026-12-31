@@ -1,14 +1,16 @@
 -- Runs the real engine outside Roblox (needs Lune) and writes what it draws to JSON for render.js.
---   lune run tools/simulate.luau <out folder> [fps] [effect]
 -- Every property write is also made on a real Roblox instance, so wrong names or types fail here.
+-- Called by vfx.py: simulate.luau <engine folder> <effects folder> <out folder> <fps> <name,name|*> <options json> <view>
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local net = require("@lune/serde")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
-local out, fps, only = process.args[1], tonumber(process.args[2] or "30"), process.args[3]
-local SRC = "src/"
+local SRC, EFFECTS, out = process.args[1], process.args[2], process.args[3]
+local fps, only = tonumber(process.args[4]), process.args[5]
+local options = net.decode("json", process.args[6] or "{}")
+local view = process.args[7] or "play"
 
 local created = 0
 local shadows = {}
@@ -120,8 +122,10 @@ function load(n)
 	return cache[n]
 end
 
-local VFX = load(node(SRC .. "VFXEngine", nil, "VFXEngine"))
-local Stages = load(node(SRC .. "Demo/Stages.luau", nil, "Stages"))
+local engine = node(SRC .. "/VFXEngine", nil, "VFXEngine")
+engine.Effects = node(EFFECTS, engine, "Effects")
+local VFX = load(engine)
+local Stages = load(node(SRC .. "/Demo/Stages.luau", nil, "Stages"))
 
 local function r(x) 
 	assert(x == x and math.abs(x) < 1e7, "bad number")
@@ -143,17 +147,33 @@ local function dumpPart(p, list)
 end
 
 fs.writeDir(out)
-for _, name in Stages.Order do
-	if only and only ~= name then continue end
-	local stage = Stages.List[name]
+local names = {}
+for name in VFX.Effects do
+	if only == "*" or table.find(only:split(","), name) then
+		table.insert(names, name)
+	end
+end
+table.sort(names)
+assert(#names > 0, "no effect called " .. only)
+local report = {}
+for _, name in names do
+	local stage = Stages.Get(name, VFX.Effects[name])
+	local back = stage.eye - stage.look
+	if view == "top" then
+		back = roblox.Vector3.new(0, back.Magnitude, 0.01)
+	elseif view ~= "play" then
+		back = roblox.CFrame.Angles(0, if view == "side" then math.pi / 2 else math.pi, 0):VectorToWorldSpace(back)
+	end
+	local eye = stage.look + back
 	local folder = newInstance("Folder")
 	stage.build(folder)
 	local static = {}
 	for _, p in folder:GetChildren() do dumpPart(p, static) end
-	workspace.CurrentCamera.CFrame = roblox.CFrame.lookAt(stage.eye, stage.look)
+	workspace.CurrentCamera.CFrame = roblox.CFrame.lookAt(eye, stage.look)
 	local before = created
-	local handle = VFX.Play(name, roblox.CFrame.new(stage.at or roblox.Vector3.zero), {})
-	local frames, most, clock = {}, 0, os.clock()
+	local handle = VFX.Play(name, roblox.CFrame.new(stage.at or roblox.Vector3.zero), table.clone(options))
+	local frames, most, counts = {}, 0, {}
+	local reachX, reachY = 0, 0
 	while render do
 		render(1 / fps)
 		if not render then break end
@@ -179,11 +199,28 @@ for _, name in Stages.Order do
 			end
 		end
 		most = math.max(most, #parts + #beams)
+		table.insert(counts, #parts + #beams)
+		local origin = handle.canvas.origin.Position
+		for _, p in parts do
+			reachX = math.max(reachX, math.abs(p[2][1] - origin.X), math.abs(p[2][3] - origin.Z))
+			reachY = math.max(reachY, p[2][2] - origin.Y)
+		end
+		for _, b in beams do
+			for _, q in { b[1], b[4] } do
+				reachX = math.max(reachX, math.abs(q[1] - origin.X), math.abs(q[3] - origin.Z))
+				reachY = math.max(reachY, q[2] - origin.Y)
+			end
+		end
 		table.insert(frames, { parts, beams, lights })
 	end
 	fs.writeFile(`{out}/{name}.json`, net.encode("json", {
-		eye = { stage.eye.X, stage.eye.Y, stage.eye.Z }, look = { stage.look.X, stage.look.Y, stage.look.Z },
+		eye = { r(eye.X), r(eye.Y), r(eye.Z) }, look = { stage.look.X, stage.look.Y, stage.look.Z },
 		ambient = rgb(stage.ambient), sun = stage.sun, stage = static, frames = frames,
 	}))
-	print(`{name}: {#frames} frames, up to {most} parts+beams, {created - before} instances, left behind: {#workspace._children}`)
+	report[name] = {
+		seconds = VFX.Effects[name].Duration, frames = #frames, mostPieces = most, instances = created - before,
+		firstPieces = counts[1], lastPieces = counts[#counts], leftBehind = #workspace._children,
+		reachSideways = r(reachX), reachUp = r(reachY), pieces = counts,
+	}
 end
+fs.writeFile(out .. "/report.json", net.encode("json", report))
