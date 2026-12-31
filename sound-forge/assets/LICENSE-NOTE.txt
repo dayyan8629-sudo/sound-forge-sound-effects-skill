@@ -1,0 +1,3 @@
+The audio in these folders was made by other people, who are named in the
+SOURCES.csv files. It keeps its own licence (CC0) and is not covered by the
+PolyForm Noncommercial license that covers the rest of Sound Forge.
