@@ -1,0 +1,186 @@
+{
+ "name": "sword_slash",
+ "duration": 1.1,
+ "seed": 3,
+ "beats": {
+  "hit": 0.3
+ },
+ "variations": 4,
+ "master": {
+  "target_lufs": -16,
+  "measure": "momentary",
+  "ceiling_db": -1,
+  "drive": 1.4
+ },
+ "layers": [
+  {
+   "name": "swing",
+   "role": "anticipation",
+   "at": "hit-0.02",
+   "gain_db": -7,
+   "source": {
+    "gen": "noise",
+    "color": "pink",
+    "dur": 0.28
+   },
+   "chain": [
+    {
+     "op": "bandpass",
+     "low": [
+      [
+       0,
+       400
+      ],
+      [
+       0.22,
+       2200
+      ]
+     ],
+     "high": [
+      [
+       0,
+       1800
+      ],
+      [
+       0.22,
+       9000
+      ]
+     ]
+    },
+    {
+     "op": "env",
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       0.21,
+       1
+      ],
+      [
+       0.28,
+       0
+      ]
+     ]
+    }
+   ],
+   "align": "end",
+   "pan": [
+    [
+     0,
+     -0.5
+    ],
+    [
+     0.28,
+     0.1
+    ]
+   ]
+  },
+  {
+   "name": "bite",
+   "role": "transient",
+   "at": "hit",
+   "gain_db": 0,
+   "source": {
+    "gen": "noise",
+    "color": "white",
+    "dur": 0.08
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 1800
+    },
+    {
+     "op": "decay",
+     "time": 0.06
+    }
+   ]
+  },
+  {
+   "name": "cut",
+   "role": "body",
+   "at": "hit",
+   "gain_db": -3,
+   "source": {
+    "gen": "noise",
+    "color": "pink",
+    "dur": 0.3
+   },
+   "chain": [
+    {
+     "op": "bandpass",
+     "low": 250,
+     "high": [
+      [
+       0,
+       6000
+      ],
+      [
+       0.25,
+       900
+      ]
+     ]
+    },
+    {
+     "op": "drive",
+     "amount": 3
+    },
+    {
+     "op": "decay",
+     "time": 0.25
+    }
+   ]
+  },
+  {
+   "name": "thump",
+   "role": "weight",
+   "at": "hit",
+   "gain_db": -3,
+   "source": {
+    "gen": "tone",
+    "dur": 0.3,
+    "freq": [
+     [
+      0,
+      190
+     ],
+     [
+      0.08,
+      75
+     ]
+    ]
+   },
+   "chain": [
+    {
+     "op": "decay",
+     "time": 0.25
+    }
+   ]
+  },
+  {
+   "name": "ring",
+   "role": "blade",
+   "at": "hit",
+   "gain_db": -15,
+   "source": {
+    "gen": "modal",
+    "material": "metal",
+    "freq": 1450,
+    "decay": 0.6
+   },
+   "chain": [
+    {
+     "op": "highpass",
+     "freq": 1200
+    },
+    {
+     "op": "reverb",
+     "decay": 0.6,
+     "mix": 0.25
+    }
+   ]
+  }
+ ]
+}

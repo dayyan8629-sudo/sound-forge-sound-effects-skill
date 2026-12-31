@@ -1,0 +1,162 @@
+{
+ "name": "chest_reward",
+ "duration": 2.4,
+ "seed": 5,
+ "beats": {
+  "open": 0.12,
+  "shine": 0.45
+ },
+ "master": {
+  "target_lufs": -18,
+  "measure": "momentary",
+  "ceiling_db": -1
+ },
+ "layers": [
+  {
+   "name": "latch",
+   "role": "contact",
+   "at": "open",
+   "gain_db": -6,
+   "source": {
+    "gen": "modal",
+    "material": "wood",
+    "freq": 310,
+    "decay": 0.12
+   },
+   "chain": []
+  },
+  {
+   "name": "click",
+   "role": "transient",
+   "at": "open",
+   "gain_db": -14,
+   "source": {
+    "gen": "noise",
+    "color": "white",
+    "dur": 0.03
+   },
+   "chain": [
+    {
+     "op": "bandpass",
+     "low": 1500,
+     "high": 7000
+    },
+    {
+     "op": "decay",
+     "time": 0.02
+    }
+   ]
+  },
+  {
+   "name": "note_1",
+   "role": "melody",
+   "at": "shine+0",
+   "gain_db": -7,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 784,
+    "decay": 1.1
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 1.2,
+     "mix": 0.25
+    }
+   ],
+   "pan": -0.3
+  },
+  {
+   "name": "note_2",
+   "role": "melody",
+   "at": "shine+0.07",
+   "gain_db": -6,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 988,
+    "decay": 1.1
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 1.2,
+     "mix": 0.25
+    }
+   ],
+   "pan": -0.09999999999999998
+  },
+  {
+   "name": "note_3",
+   "role": "melody",
+   "at": "shine+0.14",
+   "gain_db": -5,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 1175,
+    "decay": 1.1
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 1.2,
+     "mix": 0.25
+    }
+   ],
+   "pan": 0.10000000000000003
+  },
+  {
+   "name": "note_4",
+   "role": "melody",
+   "at": "shine+0.24",
+   "gain_db": -4,
+   "source": {
+    "gen": "modal",
+    "material": "glass",
+    "freq": 1568,
+    "decay": 1.1
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 1.2,
+     "mix": 0.25
+    }
+   ],
+   "pan": 0.3000000000000001
+  },
+  {
+   "name": "sparkle",
+   "role": "tail",
+   "at": "shine+0.2",
+   "gain_db": -15,
+   "source": {
+    "gen": "grains",
+    "kind": "tone",
+    "dur": 1.0,
+    "rate": [
+     [
+      0,
+      50
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    "low": 2500,
+    "high": 8000,
+    "size": 0.08
+   },
+   "chain": [
+    {
+     "op": "reverb",
+     "decay": 1,
+     "mix": 0.35
+    }
+   ]
+  }
+ ]
+}

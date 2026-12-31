@@ -1,0 +1,65 @@
+{
+ "name": "rain_loop",
+ "duration": 11,
+ "seed": 9,
+ "master": {
+  "target_lufs": -28,
+  "measure": "integrated",
+  "ceiling_db": -3,
+  "loop": true,
+  "crossfade": 1
+ },
+ "layers": [
+  {
+   "name": "wash",
+   "role": "bed",
+   "at": 0,
+   "gain_db": -4,
+   "source": {
+    "gen": "noise",
+    "color": "pink",
+    "dur": 11
+   },
+   "chain": [
+    {
+     "op": "bandpass",
+     "low": 700,
+     "high": 8000
+    }
+   ]
+  },
+  {
+   "name": "drops",
+   "role": "detail",
+   "at": 0,
+   "gain_db": -6,
+   "source": {
+    "gen": "grains",
+    "dur": 11,
+    "rate": 260,
+    "low": 1200,
+    "high": 7000,
+    "size": 0.012
+   },
+   "chain": []
+  },
+  {
+   "name": "distance",
+   "role": "low air",
+   "at": 0,
+   "gain_db": -14,
+   "source": {
+    "gen": "noise",
+    "color": "brown",
+    "dur": 11
+   },
+   "chain": [
+    {
+     "op": "bandpass",
+     "low": 80,
+     "high": 400
+    }
+   ]
+  }
+ ]
+}
